@@ -4126,10 +4126,29 @@ internal sealed class MainGUI
 		Rect reloadRect = GUILayoutUtility.GetRect(10f, 48f, new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DrawCardBackground(reloadRect, cardTexture, alwaysOn: false);
 		GUI.Label(new Rect(reloadRect.x + 14f, reloadRect.y + 10f, 220f, 24f), "Reload Menu", cardTitleStyle);
-		if (DrawTextButton(new Rect(reloadRect.xMax - 160f, reloadRect.y + 10f, 140f, 28f),
-			GitHubLoader.IsDownloading ? "Downloading..." : "Download & Reload", iconBoxTexture, smallMutedStyle))
+		bool loaderBusy = false;
+		string reloadLabel = "Download & Reload";
+		try
 		{
-			GitHubLoader.Reload();
+			var loaderType = System.Type.GetType("HexLoader.HexLoaderMod, HexLoader");
+			if (loaderType != null)
+			{
+				var downloading = loaderType.GetProperty("IsDownloading", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+				if (downloading != null)
+					loaderBusy = (bool)downloading.GetValue(null);
+			}
+		}
+		catch { }
+		if (loaderBusy) reloadLabel = "Downloading...";
+		if (DrawTextButton(new Rect(reloadRect.xMax - 160f, reloadRect.y + 10f, 140f, 28f),
+			reloadLabel, iconBoxTexture, smallMutedStyle) && !loaderBusy)
+		{
+			try
+			{
+				var loaderType = System.Type.GetType("HexLoader.HexLoaderMod, HexLoader");
+				loaderType?.GetMethod("RequestReload", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.Invoke(null, null);
+			}
+			catch { }
 		}
 		Rect rect = GUILayoutUtility.GetRect(10f, 48f, new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DrawCardBackground(rect, cardTexture, alwaysOn: false);
