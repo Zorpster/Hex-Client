@@ -1,7 +1,6 @@
 bin/
 obj/
 decompile/
-vosk-model/
 *.dll
 *.pdb
 *.user
