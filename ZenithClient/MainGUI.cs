@@ -579,6 +579,22 @@ internal sealed class MainGUI
 			tex.filterMode = FilterMode.Bilinear;
 			if (ImageConversion.LoadImage(tex, data))
 			{
+				int w = tex.width, h = tex.height;
+				float radius = Mathf.Min(w, h) * 0.12f;
+				for (int py = 0; py < h; py++)
+				{
+					for (int px = 0; px < w; px++)
+					{
+						float cdx = 0, cdy = 0;
+						if (px < radius && py < radius) { cdx = radius - px; cdy = radius - py; }
+						else if (px > w - radius && py < radius) { cdx = px - (w - radius); cdy = radius - py; }
+						else if (px < radius && py > h - radius) { cdx = radius - px; cdy = py - (h - radius); }
+						else if (px > w - radius && py > h - radius) { cdx = px - (w - radius); cdy = py - (h - radius); }
+						if (cdx * cdx + cdy * cdy > radius * radius)
+							tex.SetPixel(px, py, new Color(0, 0, 0, 0));
+					}
+				}
+				tex.Apply();
 				mountainLogoTexture = tex;
 			}
 		}
@@ -3156,10 +3172,7 @@ internal sealed class MainGUI
 		//IL_0210: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0330: Unknown result type (might be due to invalid IL or missing references)
 		DrawSurface(new Rect(0f, 0f, 176f, windowRect.height), sidebarTexture);
-		DrawAccentTexture(new Rect(2f, 4f, 36f, 36f), logoGlowTexture);
-		DrawAccentTexture(new Rect(8f, 5f, 38f, 38f), mountainLogoTexture);
-		titleStyle.fontSize = 28;
-		GUI.Label(new Rect(50f, 5f, 134f, 38f), "HeX", titleStyle);
+		GUI.DrawTexture(new Rect(10f, 6f, 156f, 44f), mountainLogoTexture, ScaleMode.ScaleToFit);
 		bool isVip = ModuleManager.IsVip;
 
 		// Bottom pinned: Settings at very bottom, then FPS, then Enabled/Favorites
