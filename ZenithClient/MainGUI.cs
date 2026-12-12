@@ -580,7 +580,7 @@ internal sealed class MainGUI
 			if (ImageConversion.LoadImage(tex, data))
 			{
 				int w = tex.width, h = tex.height;
-				float radius = Mathf.Min(w, h) * 0.12f;
+				float radius = Mathf.Min(w, h) * 0.05f;
 				for (int py = 0; py < h; py++)
 				{
 					for (int px = 0; px < w; px++)
