@@ -34,10 +34,18 @@ internal static class JarvisMod
 		running = true;
 		try
 		{
-			string scriptPath = Path.Combine(Path.GetDirectoryName(typeof(JarvisMod).Assembly.Location)!,
-				"..", "..", "..", "vosk-model", "jarvis_vosk.py");
+			string? asmLoc = typeof(JarvisMod).Assembly.Location;
+			string scriptPath = "";
+			if (!string.IsNullOrEmpty(asmLoc))
+			{
+				scriptPath = Path.Combine(Path.GetDirectoryName(asmLoc)!,
+					"..", "..", "..", "vosk-model", "jarvis_vosk.py");
+			}
 			if (!File.Exists(scriptPath))
 				scriptPath = Path.Combine("E:\\Hex", "vosk-model", "jarvis_vosk.py");
+			string gameRoot = Path.Combine(MelonLoader.Utils.MelonEnvironment.GameRootDirectory, "vosk-model", "jarvis_vosk.py");
+			if (!File.Exists(scriptPath) && File.Exists(gameRoot))
+				scriptPath = gameRoot;
 
 			string pythonPath = @"C:\Users\Kaden\AppData\Local\Programs\Python\Python311\python.exe";
 			if (!File.Exists(pythonPath))
