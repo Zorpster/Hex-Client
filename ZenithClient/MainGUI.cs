@@ -3127,19 +3127,19 @@ internal sealed class MainGUI
 		GUI.Label(new Rect(50f, 5f, 134f, 38f), "HeX", titleStyle);
 		bool isVip = ModuleManager.IsVip;
 
-		// Bottom pinned items — calculate from bottom up
-		float settingsY = windowRect.height - 48f;
+		// Bottom pinned: Settings at very bottom, then FPS, then Enabled/Favorites
 		MFPdfD? classicLayout = ClassicLayout;
-		float fpsY = settingsY - 24f;
 		bool showFps = classicLayout != null && classicLayout.Fps;
-		float bottomPinnedTop = showFps ? fpsY - 8f : settingsY - 8f;
+		float settingsY = windowRect.height - 42f;
+		float aboveSettings = settingsY;
+		if (showFps) aboveSettings -= 20f;
 		int bottomCount = 0;
 		if (pages.ContainsKey("Enabled")) bottomCount++;
 		if (pages.ContainsKey("Favorites")) bottomCount++;
-		float separatorY = bottomPinnedTop - bottomCount * 36f - 14f;
+		float separatorY = aboveSettings - bottomCount * 32f - 10f;
 
-		float scrollTop = 70f;
-		float scrollAreaH = separatorY - scrollTop;
+		float scrollTop = 60f;
+		float scrollAreaH = Mathf.Max(36f, separatorY - scrollTop);
 
 		float contentH = 0f;
 		if (isVip && pages.ContainsKey("VIP")) contentH += 36f;
@@ -3153,7 +3153,7 @@ internal sealed class MainGUI
 		bool needsScroll = contentH > scrollAreaH;
 		if (needsScroll)
 		{
-			sidebarScroll = GUI.BeginScrollView(new Rect(0f, scrollTop, 176f, scrollAreaH), sidebarScroll, new Rect(0f, 0f, 160f, contentH), false, false, GUIStyle.none, GUIStyle.none);
+			sidebarScroll = GUI.BeginScrollView(new Rect(0f, scrollTop, 176f, scrollAreaH), sidebarScroll, new Rect(0f, 0f, 160f, contentH), false, true, GUIStyle.none, GUI.skin.verticalScrollbar);
 		}
 
 		float num = needsScroll ? 0f : scrollTop;
@@ -3193,11 +3193,11 @@ internal sealed class MainGUI
 		// Separator
 		Color color = GUI.color;
 		GUI.color = new Color(1f, 1f, 1f, 0.08f * color.a);
-		GUI.DrawTexture(new Rect(18f, separatorY + 4f, 140f, 1f), (Texture)(UnityEngine.Object)Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(18f, separatorY + 2f, 140f, 1f), (Texture)(UnityEngine.Object)Texture2D.whiteTexture);
 		GUI.color = color;
 
 		// Enabled + Favorites pinned
-		float bottomY = separatorY + 14f;
+		float bottomY = separatorY + 8f;
 		string[] array = new string[2] { "Enabled", "Favorites" };
 		foreach (string text in array)
 		{
@@ -3208,7 +3208,7 @@ internal sealed class MainGUI
 		}
 		if (showFps)
 		{
-			GUI.Label(new Rect(18f, fpsY, 140f, 18f), fpsText, smallMutedStyle);
+			GUI.Label(new Rect(18f, settingsY - 20f, 140f, 18f), fpsText, smallMutedStyle);
 		}
 		if (pages.ContainsKey("Settings"))
 		{
