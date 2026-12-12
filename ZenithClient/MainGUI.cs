@@ -3126,12 +3126,20 @@ internal sealed class MainGUI
 		titleStyle.fontSize = 28;
 		GUI.Label(new Rect(50f, 5f, 134f, 38f), "HeX", titleStyle);
 		bool isVip = ModuleManager.IsVip;
-		float bottomHeight = 130f;
-		MFPdfD? classicCheck = ClassicLayout;
-		if (classicCheck != null && classicCheck.Fps) bottomHeight += 20f;
+
+		// Bottom pinned items — calculate from bottom up
+		float settingsY = windowRect.height - 48f;
+		MFPdfD? classicLayout = ClassicLayout;
+		float fpsY = settingsY - 24f;
+		bool showFps = classicLayout != null && classicLayout.Fps;
+		float bottomPinnedTop = showFps ? fpsY - 8f : settingsY - 8f;
+		int bottomCount = 0;
+		if (pages.ContainsKey("Enabled")) bottomCount++;
+		if (pages.ContainsKey("Favorites")) bottomCount++;
+		float separatorY = bottomPinnedTop - bottomCount * 36f - 14f;
+
 		float scrollTop = 70f;
-		float scrollBottom = windowRect.height - bottomHeight;
-		float scrollAreaH = scrollBottom - scrollTop;
+		float scrollAreaH = separatorY - scrollTop;
 
 		float contentH = 0f;
 		if (isVip && pages.ContainsKey("VIP")) contentH += 36f;
@@ -3182,12 +3190,14 @@ internal sealed class MainGUI
 			GUI.EndScrollView();
 		}
 
-		float bottomY = scrollBottom + 4f;
+		// Separator
 		Color color = GUI.color;
 		GUI.color = new Color(1f, 1f, 1f, 0.08f * color.a);
-		GUI.DrawTexture(new Rect(18f, bottomY, 140f, 1f), (Texture)(UnityEngine.Object)Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(18f, separatorY + 4f, 140f, 1f), (Texture)(UnityEngine.Object)Texture2D.whiteTexture);
 		GUI.color = color;
-		bottomY += 10f;
+
+		// Enabled + Favorites pinned
+		float bottomY = separatorY + 14f;
 		string[] array = new string[2] { "Enabled", "Favorites" };
 		foreach (string text in array)
 		{
@@ -3196,14 +3206,13 @@ internal sealed class MainGUI
 				bottomY = DrawNavItem(text, bottomY);
 			}
 		}
-		MFPdfD? classicLayout = ClassicLayout;
-		if (classicLayout != null && classicLayout.Fps)
+		if (showFps)
 		{
-			GUI.Label(new Rect(18f, windowRect.height - 72f, 140f, 18f), fpsText, smallMutedStyle);
+			GUI.Label(new Rect(18f, fpsY, 140f, 18f), fpsText, smallMutedStyle);
 		}
 		if (pages.ContainsKey("Settings"))
 		{
-			DrawNavItem("Settings", windowRect.height - 48f);
+			DrawNavItem("Settings", settingsY);
 		}
 	}
 
