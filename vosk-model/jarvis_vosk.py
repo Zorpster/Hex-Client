@@ -4,6 +4,11 @@ import pyaudio
 
 signal.signal(signal.SIGINT, lambda *_: sys.exit(0))
 
+# mod names passed as comma-separated arg
+mod_names = []
+if len(sys.argv) > 1:
+    mod_names = [m.strip().lower() for m in sys.argv[1].split(",") if m.strip()]
+
 model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vosk-model-en-us-0.22-lgraph")
 if not os.path.exists(model_path):
     model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vosk-model-small-en-us-0.15")
@@ -12,7 +17,31 @@ if not os.path.exists(model_path):
     sys.exit(1)
 
 model = Model(model_path)
-rec = KaldiRecognizer(model, 16000)
+
+# build grammar with all valid phrases for instant recognition
+prefixes = ["jarvis", "jarvi", "jarv"]
+actions = ["", "turn on", "turn off", "enable", "disable"]
+grammar_words = set()
+for p in prefixes:
+    grammar_words.add(p)
+    for a in actions:
+        for m in mod_names:
+            phrase = f"{p} {a} {m}".replace("  ", " ").strip()
+            for w in phrase.split():
+                grammar_words.add(w)
+
+# build individual mod name words for matching
+mod_words = set()
+for m in mod_names:
+    for w in m.split():
+        if len(w) >= 2:
+            mod_words.add(w)
+
+if grammar_words:
+    grammar = json.dumps(list(grammar_words))
+    rec = KaldiRecognizer(model, 16000, grammar)
+else:
+    rec = KaldiRecognizer(model, 16000)
 
 p = pyaudio.PyAudio()
 stream = p.open(format=pyaudio.paInt16, channels=1, rate=16000, input=True, frames_per_buffer=4000)
@@ -32,24 +61,36 @@ while True:
     else:
         partial = json.loads(rec.PartialResult())
         text = partial.get("partial", "").strip()
-        if text and not sent_partial and "jarv" in text.lower():
+        if text and not sent_partial and any(j in text.lower() for j in ("jarv", "jarvi", "jarvis")):
             words = text.lower().split()
             jarv_idx = next((i for i, w in enumerate(words) if "jarv" in w), -1)
             after_jarvis = words[jarv_idx+1:] if jarv_idx >= 0 else []
-            # wait for more words if we only have a prefix that needs a mod name
-            wait_prefixes = [
-                ["no"], ["know"], ["now"],
-                ["turn", "on"], ["turn", "off"], ["turn"],
-                ["enable"], ["disable"],
-                ["activate"], ["deactivate"],
-            ]
-            should_wait = False
-            for pfx in wait_prefixes:
-                if after_jarvis == pfx or (len(after_jarvis) <= len(pfx) and after_jarvis == pfx[:len(after_jarvis)]):
-                    should_wait = True
-                    break
-            if should_wait:
-                pass
-            elif len(after_jarvis) >= 1:
+
+            # strip action prefixes to find the mod name part
+            stripped = list(after_jarvis)
+            if stripped and stripped[0] in ("turn",):
+                stripped.pop(0)
+            if stripped and stripped[0] in ("on", "off"):
+                stripped.pop(0)
+            if stripped and stripped[0] in ("enable", "disable", "activate", "deactivate"):
+                stripped.pop(0)
+
+            # fire instantly if any word matches a mod name word
+            has_mod = False
+            if stripped:
+                for sw in stripped:
+                    if sw in mod_words:
+                        has_mod = True
+                        break
+                    # fuzzy: check if any mod word starts with what we heard (3+ chars)
+                    if len(sw) >= 3:
+                        for mw in mod_words:
+                            if mw.startswith(sw[:3]) or sw.startswith(mw[:3]):
+                                has_mod = True
+                                break
+                    if has_mod:
+                        break
+
+            if has_mod:
                 print(text, flush=True)
                 sent_partial = True

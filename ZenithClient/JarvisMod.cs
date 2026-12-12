@@ -55,7 +55,7 @@ internal static class JarvisMod
 			listenProcess.StartInfo = new ProcessStartInfo
 			{
 				FileName = pythonPath,
-				Arguments = $"-I \"{scriptPath}\"",
+				Arguments = $"-I \"{scriptPath}\" \"{BuildModList()}\"",
 				UseShellExecute = false,
 				RedirectStandardOutput = true,
 				RedirectStandardError = true,
@@ -272,12 +272,13 @@ internal static class JarvisMod
 
 	private static string BuildModList()
 	{
-		if (moduleManager == null) return "'fly mod'";
+		if (moduleManager == null) return "fly";
 		var names = new System.Collections.Generic.List<string>();
 		foreach (var mod in moduleManager.Modules)
 		{
-			names.Add("'" + mod.Name.ToLowerInvariant() + "'");
+			if (mod.Name == "Jarvis Voice") continue;
+			names.Add(mod.Name.ToLowerInvariant());
 		}
-		return names.Count > 0 ? string.Join(",", names) : "'fly mod'";
+		return names.Count > 0 ? string.Join(",", names) : "fly";
 	}
 }
