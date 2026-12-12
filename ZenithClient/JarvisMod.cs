@@ -243,6 +243,23 @@ internal static class JarvisMod
 			return;
 
 		lastActedOn = found.Name;
+
+		bool? forceState = null;
+		if (cleaned.Contains("turn on") || cleaned.Contains("enable") || cleaned.Contains("activate"))
+			forceState = true;
+		else if (cleaned.Contains("turn off") || cleaned.Contains("disable") || cleaned.Contains("deactivate"))
+			forceState = false;
+
+		if (forceState.HasValue && !found.IsAction)
+		{
+			if (found.Enabled == forceState.Value)
+			{
+				string already = forceState.Value ? "already on" : "already off";
+				XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] " + found.Name + " is " + already, eESlwC: true);
+				return;
+			}
+		}
+
 		XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] \"" + cmd + "\" → " + found.Name, eESlwC: true);
 		moduleManager.Trigger(found);
 	}
