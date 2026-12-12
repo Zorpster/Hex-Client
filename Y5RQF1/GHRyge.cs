@@ -13,6 +13,8 @@ namespace Y5RQF1;
 internal static class GHRyge
 {
 	internal static ConfigValue<string> VoiceWakeWords = new ConfigValue<string>("");
+	internal static string SelfNameHex = "";
+	internal static string PlayerNameHex = "";
 
 	internal static bool ShowNotifications = true;
 

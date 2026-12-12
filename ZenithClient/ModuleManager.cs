@@ -49,7 +49,10 @@ internal sealed class ModuleManager
 		AddButton("Color Name", () =>
 		{
 			XRRig? rig = _7Xh12l.Rig;
-			MB68Hv.w2nJWR((rig != null) ? rig.PState : null, GHRyge.SelfNameColor.Value);
+			if (!string.IsNullOrEmpty(GHRyge.SelfNameHex))
+				MB68Hv.ApplyCustomHexColor((rig != null) ? rig.PState : null, GHRyge.SelfNameHex);
+			else
+				MB68Hv.w2nJWR((rig != null) ? rig.PState : null, GHRyge.SelfNameColor.Value);
 		});
 		AddButton("Fix Name", () =>
 		{

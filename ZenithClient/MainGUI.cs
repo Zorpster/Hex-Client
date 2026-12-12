@@ -177,6 +177,7 @@ internal sealed class MainGUI
 	private Vector2 settingsScroll = Vector2.zero;
 
 	private ModuleInfo? settingsTarget;
+	private ModuleInfo? selfColorModule;
 
 	private bool editingText;
 
@@ -997,6 +998,28 @@ internal sealed class MainGUI
 				CancelKeybind();
 			}
 		}
+		else if (settingsTarget == selfColorModule)
+		{
+			Rect clearRect = new Rect(rect.x + rect.width / 2f - 116f, rect.y + rect.height - 36f, 110f, 26f);
+			if (DrawTextButton(clearRect, "Clear Colour", cardActiveTexture, cardTitleStyle))
+			{
+				GHRyge.SelfNameHex = "";
+				GHRyge.SelfNameColor.Value = 0;
+				var rig = _7Xh12l.Rig;
+				if (rig != null)
+					MB68Hv.enyayi(rig.PState);
+				config.Save();
+				settingsTarget = null;
+				CancelKeybind();
+			}
+			Rect closeRect2 = new Rect(rect.x + rect.width / 2f + 6f, rect.y + rect.height - 36f, 96f, 26f);
+			if (DrawTextButton(closeRect2, "Close", cardActiveTexture, cardTitleStyle))
+			{
+				settingsTarget = null;
+				CancelKeybind();
+				config.Save();
+			}
+		}
 		else
 		{
 			Rect rect5 = new Rect(rect.x + rect.width / 2f - 48f, rect.y + rect.height - 36f, 96f, 26f);
@@ -1007,6 +1030,14 @@ internal sealed class MainGUI
 				config.Save();
 			}
 		}
+	}
+
+	private static string ColorToHex3(Color c)
+	{
+		int r = Mathf.RoundToInt(c.r * 15f);
+		int g = Mathf.RoundToInt(c.g * 15f);
+		int b = Mathf.RoundToInt(c.b * 15f);
+		return r.ToString("X1") + g.ToString("X1") + b.ToString("X1");
 	}
 
 	private float DrawSlider(Rect rect, float value, float min, float max)
@@ -2437,19 +2468,174 @@ internal sealed class MainGUI
 			};
 		}
 		ModuleInfo selfColor = modules.Find((ModuleInfo NPy7E0) => NPy7E0.Name == _003CModule_003E.wmwAxPYhuHm("S\u007f|\u007fb0^q}u", 16));
+		selfColorModule = selfColor;
 		if (selfColor != null)
 		{
 			GHRyge.SelfNameColor = RegisterModuleChoice(selfColor, "color", "Color", 0, colorNames);
-			selfColor.ReadDetail = () => (GHRyge.SelfNameColor.Value != 0) ? colorNames[GHRyge.SelfNameColor.Value] : _003CModule_003E.wmwAxPYhuHm("T{~t|7cx7t\u007fxxdr7tx{xe", 23);
+			float selfHue = 0f, selfSat = 1f, selfBri = 1f;
+			bool selfWheelActive = false;
+			if (!string.IsNullOrEmpty(GHRyge.SelfNameHex))
+			{
+				if (ColorUtility.TryParseHtmlString("#" + GHRyge.SelfNameHex, out Color parsed))
+					Color.RGBToHSV(parsed, out selfHue, out selfSat, out selfBri);
+			}
+			selfColor.CustomOptions.Clear();
+			selfColor.CustomOptions.Add(new ModuleOption
+			{
+				Label = "Color Wheel",
+				Height = () => 420f,
+				Draw = (Rect r) =>
+				{
+					float cx = r.x + r.width / 2f;
+					float wheelRadius = 70f;
+					float wheelY = r.y + wheelRadius + 10f;
+
+					// draw hue wheel
+					for (int i = 0; i < 360; i += 2)
+					{
+						float rad = i * Mathf.Deg2Rad;
+						float rad2 = (i + 3) * Mathf.Deg2Rad;
+						Color c = Color.HSVToRGB(i / 360f, 1f, 1f);
+						GUI.color = c;
+						float x1 = cx + Mathf.Cos(rad) * (wheelRadius - 12f);
+						float y1 = wheelY + Mathf.Sin(rad) * (wheelRadius - 12f);
+						float x2 = cx + Mathf.Cos(rad) * wheelRadius;
+						float y2 = wheelY + Mathf.Sin(rad) * wheelRadius;
+						GUI.DrawTexture(new Rect(Mathf.Min(x1, x2), Mathf.Min(y1, y2),
+							Mathf.Max(14f, Mathf.Abs(x2 - x1)), Mathf.Max(14f, Mathf.Abs(y2 - y1))),
+							Texture2D.whiteTexture);
+					}
+					GUI.color = Color.white;
+
+					// hue indicator
+					float hRad = selfHue * Mathf.PI * 2f;
+					float ix = cx + Mathf.Cos(hRad) * (wheelRadius - 6f);
+					float iy = wheelY + Mathf.Sin(hRad) * (wheelRadius - 6f);
+					GUI.color = Color.black;
+					GUI.DrawTexture(new Rect(ix - 5f, iy - 5f, 10f, 10f), Texture2D.whiteTexture);
+					GUI.color = Color.HSVToRGB(selfHue, 1f, 1f);
+					GUI.DrawTexture(new Rect(ix - 3f, iy - 3f, 6f, 6f), Texture2D.whiteTexture);
+					GUI.color = Color.white;
+
+					// click on wheel to change hue
+					if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseDrag)
+					{
+						Vector2 mp = Event.current.mousePosition;
+						float dx = mp.x - cx;
+						float dy = mp.y - wheelY;
+						float dist = Mathf.Sqrt(dx * dx + dy * dy);
+						if (dist >= wheelRadius - 16f && dist <= wheelRadius + 4f)
+						{
+							selfHue = Mathf.Atan2(dy, dx) / (Mathf.PI * 2f);
+							if (selfHue < 0) selfHue += 1f;
+							selfWheelActive = true;
+							Event.current.Use();
+						}
+					}
+
+					// color preview
+					Color currentColor = Color.HSVToRGB(selfHue, selfSat, selfBri);
+					float previewY = wheelY + wheelRadius + 16f;
+					GUI.color = currentColor;
+					GUI.DrawTexture(new Rect(cx - 30f, previewY, 60f, 24f), Texture2D.whiteTexture);
+					GUI.color = Color.white;
+
+					// hex display
+					string hex3 = ColorToHex3(currentColor);
+					GUI.Label(new Rect(cx - 30f, previewY + 26f, 60f, 20f), "#" + hex3, smallMutedStyle);
+
+					// Saturation slider
+					float sliderY = previewY + 54f;
+					GUI.Label(new Rect(r.x, sliderY, 80f, 20f), "Saturation", labelStyle);
+					Rect satRect = new Rect(r.x + 82f, sliderY + 2f, r.width - 82f, 16f);
+					float newSat = DrawSlider(satRect, selfSat, 0f, 1f);
+					if (newSat != selfSat) { selfSat = newSat; selfWheelActive = true; }
+
+					// Brightness slider
+					sliderY += 28f;
+					GUI.Label(new Rect(r.x, sliderY, 80f, 20f), "Brightness", labelStyle);
+					Rect briRect = new Rect(r.x + 82f, sliderY + 2f, r.width - 82f, 16f);
+					float newBri = DrawSlider(briRect, selfBri, 0f, 1f);
+					if (newBri != selfBri) { selfBri = newBri; selfWheelActive = true; }
+
+					// White Colour button
+					sliderY += 32f;
+					if (DrawTextButton(new Rect(r.x, sliderY, 110f, 26f), "White Colour", iconBoxTexture, smallMutedStyle))
+					{
+						selfHue = 0f; selfSat = 0f; selfBri = 1f;
+						selfWheelActive = true;
+					}
+
+					// Hex input
+					sliderY += 32f;
+					GUI.Label(new Rect(r.x, sliderY, 40f, 24f), "Hex", labelStyle);
+					Rect hexInputRect = new Rect(r.x + 44f, sliderY, 80f, 24f);
+					DrawCardBackground(hexInputRect, iconBoxTexture, alwaysOn: false);
+					string currentHex = hex3;
+					string newHex = DrawTextInput(hexInputRect, currentHex, "SelfColor:Hex", 3);
+					if (newHex != currentHex && newHex.Length == 3)
+					{
+						string expanded = "" + newHex[0] + newHex[0] + newHex[1] + newHex[1] + newHex[2] + newHex[2];
+						if (ColorUtility.TryParseHtmlString("#" + expanded, out Color parsed2))
+						{
+							Color.RGBToHSV(parsed2, out selfHue, out selfSat, out selfBri);
+							selfWheelActive = true;
+						}
+					}
+
+					// Presets
+					sliderY += 32f;
+					GUI.Label(new Rect(r.x, sliderY, 80f, 20f), "Presets", labelStyle);
+					sliderY += 24f;
+					string[] presetNames = { "Red", "Orange", "Yellow", "Green", "Cyan", "Aqua", "Blue", "Sky", "Black", "Brown", "Grey" };
+					Color[] presetColors = {
+						new Color(1f, 0.2f, 0.2f), new Color(1f, 0.6f, 0.2f), new Color(1f, 1f, 0.2f),
+						new Color(0.2f, 1f, 0.2f), new Color(0f, 1f, 1f), new Color(0.3f, 0.9f, 0.9f),
+						new Color(0.2f, 0.4f, 1f), new Color(0.5f, 0.8f, 1f), new Color(0.1f, 0.1f, 0.1f),
+						new Color(0.6f, 0.3f, 0.1f), new Color(0.5f, 0.5f, 0.5f)
+					};
+					float px = r.x;
+					for (int i = 0; i < presetNames.Length; i++)
+					{
+						float bw = 50f;
+						if (px + bw > r.x + r.width)
+						{
+							px = r.x;
+							sliderY += 28f;
+						}
+						GUI.color = presetColors[i];
+						if (GUI.Button(new Rect(px, sliderY, bw - 4f, 24f), ""))
+						{
+							Color.RGBToHSV(presetColors[i], out selfHue, out selfSat, out selfBri);
+							selfWheelActive = true;
+						}
+						GUI.color = Color.white;
+						GUI.Label(new Rect(px + 2f, sliderY + 2f, bw - 8f, 20f), presetNames[i], smallMutedStyle);
+						px += bw;
+					}
+
+					// Apply instantly if changed
+					if (selfWheelActive)
+					{
+						selfWheelActive = false;
+						Color final2 = Color.HSVToRGB(selfHue, selfSat, selfBri);
+						string finalHex = ColorToHex3(final2);
+						string expanded2 = "" + finalHex[0] + finalHex[0] + finalHex[1] + finalHex[1] + finalHex[2] + finalHex[2];
+						GHRyge.SelfNameHex = expanded2;
+						GHRyge.SelfNameColor.Value = 0;
+						var rig = _7Xh12l.Rig;
+						if (rig != null)
+							MB68Hv.ApplyCustomHexColor(rig.PState, expanded2);
+						config.Save();
+					}
+				}
+			});
+			selfColor.ReadDetail = () => !string.IsNullOrEmpty(GHRyge.SelfNameHex) ? ("#" + GHRyge.SelfNameHex.Substring(0, System.Math.Min(3, GHRyge.SelfNameHex.Length))) : ((GHRyge.SelfNameColor.Value != 0) ? colorNames[GHRyge.SelfNameColor.Value] : _003CModule_003E.wmwAxPYhuHm("T{~t|7cx7t\u007fxxdr7tx{xe", 23));
 			Func<bool> run3 = selfColor.Action;
 			selfColor.Action = () =>
 			{
-				if (GHRyge.SelfNameColor.Value == 0)
-				{
-					mainGUI.OpenModuleSettings(selfColor);
-					return true;
-				}
-				return run3?.Invoke() ?? true;
+				mainGUI.OpenModuleSettings(selfColor);
+				return true;
 			};
 		}
 		if (moduleInfo != null)

@@ -269,6 +269,24 @@ internal static class MB68Hv
 		}
 	}
 
+	internal static void ApplyCustomHexColor(PlayerState? player, string hex, bool isHost = false)
+	{
+		if ((UnityEngine.Object)(UnityEngine.Object)player == (UnityEngine.Object)null || !player.IsSpawned || string.IsNullOrEmpty(hex))
+			return;
+		if (isHost && !GHRyge.IsHost)
+			return;
+		string text = pI5R1H(player.NetworkName.Value);
+		if (STCywg.TryGetValue(((Il2CppObjectBase)player).Pointer, out string value) && text == CTqfpG(value))
+		{
+			text = value;
+		}
+		if (!string.IsNullOrEmpty(text))
+		{
+			STCywg[((Il2CppObjectBase)player).Pointer] = text;
+			sfDcM0(player, "<color=#" + hex + ">" + CTqfpG(text));
+		}
+	}
+
 	internal static void enyayi(PlayerState? GPPFFS, bool FZqdKK = false)
 	{
 		if (!((UnityEngine.Object)(UnityEngine.Object)GPPFFS == (UnityEngine.Object)null) && GPPFFS.IsSpawned)

@@ -65,6 +65,8 @@ internal sealed class MainConfig
 			list.Add("UI|ForceVrMenu|" + GHRyge.ForceVrMenu);
 			list.Add("UI|VRMenuButton|" + VRMenuButton);
 			list.Add("UI|VipGuiBeta|" + GHRyge.VipGuiBeta);
+			list.Add("UI|SelfNameHex|" + GHRyge.SelfNameHex);
+			list.Add("UI|PlayerNameHex|" + GHRyge.PlayerNameHex);
 			GHRyge.BetaLayout._73UwKO(list);
 			GHRyge.ClassicLayout._73UwKO(list);
 			list.Add("UI|CustomAccent|" + string.Join(",", GHRyge.CustomAccent));
@@ -192,6 +194,14 @@ internal sealed class MainConfig
 					if (parts[1] == "VipGuiBeta")
 					{
 						GHRyge.VipGuiBeta = parts[2] == "True";
+					}
+					if (parts[1] == "SelfNameHex")
+					{
+						GHRyge.SelfNameHex = parts[2];
+					}
+					if (parts[1] == "PlayerNameHex")
+					{
+						GHRyge.PlayerNameHex = parts[2];
 					}
 					GHRyge.BetaLayout.HpazKs(parts[1], parts[2]);
 					GHRyge.ClassicLayout.HpazKs(parts[1], parts[2]);
