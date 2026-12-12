@@ -2536,7 +2536,7 @@ internal sealed class MainGUI
 							for (int px2 = 0; px2 < wheelSize; px2++)
 							{
 								float dx2 = px2 - wheelRadius;
-								float dy2 = py - wheelRadius;
+								float dy2 = -(py - wheelRadius);
 								float dist2 = Mathf.Sqrt(dx2 * dx2 + dy2 * dy2);
 								float innerR = wheelRadius - ringWidth;
 								if (dist2 >= innerR - 1f && dist2 <= wheelRadius)
