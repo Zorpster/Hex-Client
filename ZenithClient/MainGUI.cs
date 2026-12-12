@@ -3136,19 +3136,19 @@ internal sealed class MainGUI
 		int bottomCount = 0;
 		if (pages.ContainsKey("Enabled")) bottomCount++;
 		if (pages.ContainsKey("Favorites")) bottomCount++;
-		float separatorY = aboveSettings - bottomCount * 36f - 18f;
+		float separatorY = aboveSettings - bottomCount * 34f - 14f;
 
 		float scrollTop = 60f;
 		float scrollAreaH = Mathf.Max(36f, separatorY - scrollTop);
 
 		float contentH = 0f;
-		if (isVip && pages.ContainsKey("VIP")) contentH += 36f;
+		if (isVip && pages.ContainsKey("VIP")) contentH += 34f;
 		foreach (string key in pages.Keys)
 		{
 			if (key != "Settings" && key != "Enabled" && key != "Favorites" && key != "VIP" && (key != "Admin" || _2neYFX.Enabled))
-				contentH += 36f;
+				contentH += 34f;
 		}
-		if (!isVip && pages.ContainsKey("VIP")) contentH += 40f;
+		if (!isVip && pages.ContainsKey("VIP")) contentH += 38f;
 
 		bool needsScroll = contentH > scrollAreaH;
 		if (needsScroll)
@@ -3272,7 +3272,7 @@ internal sealed class MainGUI
 		{
 			GUI.Label(new Rect(val.xMax - 30f, val.y, 26f, val.height), num.ToString(), smallMutedStyle);
 		}
-		return y + 40f;
+		return y + 34f;
 	}
 
 	private GUIStyle ScrollbarStyle(bool thumb)
