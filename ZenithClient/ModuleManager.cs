@@ -45,7 +45,22 @@ internal sealed class ModuleManager
 	internal ModuleManager()
 	{
 		Config = new MainConfig(Modules);
-		AddButton("Unlock Cosmetics", (Func<bool>)MB68Hv.HlqfG1, "", "Client");
+		// === Cosmetic ===
+		AddButton("Unlock Cosmetics", (Func<bool>)MB68Hv.HlqfG1, "", "Cosmetic");
+		AddButton("Open Wardrobe", () =>
+		{
+			if ((UnityEngine.Object)(UnityEngine.Object)_7Xh12l.customizationManager == (UnityEngine.Object)null)
+			{
+				return false;
+			}
+			_7Xh12l.customizationManager.FadeToWardrobe();
+			return true;
+		}, "", "Cosmetic");
+		AddButton("Name", () =>
+		{
+			XRRig? rig = _7Xh12l.Rig;
+			MB68Hv.sfDcM0((rig != null) ? rig.PState : null, GHRyge.CustomName.Value);
+		}, "", "Cosmetic");
 		AddButton("Color Name", () =>
 		{
 			XRRig? rig = _7Xh12l.Rig;
@@ -53,12 +68,12 @@ internal sealed class ModuleManager
 				MB68Hv.ApplyCustomHexColor((rig != null) ? rig.PState : null, GHRyge.SelfNameHex);
 			else
 				MB68Hv.w2nJWR((rig != null) ? rig.PState : null, GHRyge.SelfNameColor.Value);
-		});
-		AddButton("Fix Name", () =>
+		}, "", "Cosmetic");
+		AddButton("Random Cosmetic Set", () =>
 		{
 			XRRig? rig = _7Xh12l.Rig;
-			MB68Hv.enyayi((rig != null) ? rig.PState : null);
-		});
+			MB68Hv.mfhUNx((rig != null) ? rig.PState : null);
+		}, "", "Cosmetic");
 		AddButton("Equip Dev Hat", () =>
 		{
 			XRRig? rig = _7Xh12l.Rig;
@@ -73,12 +88,7 @@ internal sealed class ModuleManager
 					locomotionPlayer.RPC_ApplyElement(98, val.PlayerId);
 				}
 			}
-		});
-		AddButton("Random Cosmetic Set", () =>
-		{
-			XRRig? rig = _7Xh12l.Rig;
-			MB68Hv.mfhUNx((rig != null) ? rig.PState : null);
-		});
+		}, "", "Cosmetic");
 		AddToggle("Speed Boost", (bool VAhJGv) =>
 		{
 			GHRyge.Speedhack = VAhJGv;
@@ -94,15 +104,6 @@ internal sealed class ModuleManager
 		AddToggle("Better Death Notifications [H]", (bool UxBOZ9) =>
 		{
 			GHRyge.KillNotifications = UxBOZ9;
-		});
-		AddButton("Open Wardrobe", () =>
-		{
-			if ((UnityEngine.Object)(UnityEngine.Object)_7Xh12l.customizationManager == (UnityEngine.Object)null)
-			{
-				return false;
-			}
-			_7Xh12l.customizationManager.FadeToWardrobe();
-			return true;
 		});
 		AddButton("Log Steam Players", () =>
 		{
@@ -141,11 +142,6 @@ internal sealed class ModuleManager
 			GHRyge.FlyMod = false;
 		});
 		AddToggle("RGB Name", MB68Hv.RMvEh7);
-		AddButton("Set Custom Name", () =>
-		{
-			XRRig? rig = _7Xh12l.Rig;
-			MB68Hv.sfDcM0((rig != null) ? rig.PState : null, GHRyge.CustomName.Value);
-		});
 		AddToggle("Spam Chat", (bool bBJJuy) =>
 		{
 			GHRyge.SpamChat = bBJJuy;
@@ -294,8 +290,14 @@ internal sealed class ModuleManager
 		AddButton("Spawn Physics Body [H]", (Action)MB68Hv.xoUYZL, "", "Overpowered");
 		AddButton("Force Cosmetics Everyone", (Action)MB68Hv.ZyRQYx, "", "Overpowered");
 		AddToggle("Body Troll [H]", MB68Hv.kPcuUY, "Overpowered");
-		AddButton("Spawn Spider [H]", (Action)hDoyT0.KpZxLA, "", "Overpowered");
-		AddButton("Despawn Spider [H]", (Action)hDoyT0.QFNyud, "", "Overpowered");
+		// === Pets ===
+		AddToggle("Spider [H]", (bool spiderOn) =>
+		{
+			if (spiderOn)
+				hDoyT0.KpZxLA();
+			else
+				hDoyT0.QFNyud();
+		}, "Pets");
 		RegisterPlayerAction("Spider Target [H]", hDoyT0.Mc0oWk);
 		AddToggle("Spaz Bodies [H]", MB68Hv.rlJfmk, "Overpowered");
 		AddToggle("Body Rain [H]", MB68Hv.VxaCmv, "Overpowered");
@@ -328,7 +330,7 @@ internal sealed class ModuleManager
 		AddToggle("Kick Gun V2 [Bypass Anti-Kick]", (bool auxLuH) =>
 		{
 			GHRyge.KickGunV2 = auxLuH;
-		}, "Overpowered");
+		}, "Exploits");
 		AddToggle("Twerk Self [H]", (bool twerkSelf) =>
 		{
 			GHRyge.TwerkSelf = twerkSelf;
@@ -344,7 +346,7 @@ internal sealed class ModuleManager
 		AddToggle("Invis Gun", (bool hiE9R8) =>
 		{
 			GHRyge.InvisGun = hiE9R8;
-		}, "Overpowered");
+		}, "Exploits");
 		AddToggle("Break All Tasks/Sabotages", (bool breakTasks) =>
 		{
 			GHRyge.BreakTasks = breakTasks;
@@ -366,15 +368,15 @@ internal sealed class ModuleManager
 		AddToggle("All Spam Chat", (bool k5bOwH) =>
 		{
 			GHRyge.AllSpamChat = k5bOwH;
-		}, "Overpowered");
+		}, "Exploits");
 		AddToggle("Spam System Chat", (bool vJbtbk) =>
 		{
 			GHRyge.SpamSystemChat = vJbtbk;
-		}, "Overpowered");
+		}, "Exploits");
 		AddToggle("Spam Error Chat", (bool YioES1) =>
 		{
 			GHRyge.SpamErrorChat = YioES1;
-		}, "Overpowered");
+		}, "Exploits");
 		AddToggle("Spaz Cosmetics Gun", (bool spazCosmeticsGun) =>
 		{
 			GHRyge.SpazCosmeticsGun = spazCosmeticsGun;
@@ -386,11 +388,11 @@ internal sealed class ModuleManager
 		AddToggle("Intense Lag All", (bool lagAll) =>
 		{
 			GHRyge.LagAll = lagAll;
-		}, "Overpowered");
+		}, "Exploits");
 		AddToggle("Lag All V2 [H]", (bool lagAll) =>
 		{
 			GHRyge.LagAll = lagAll;
-		}, "Overpowered");
+		}, "Exploits");
 		AddToggle("Lag Gun [H]", (bool fMs0rQ) =>
 		{
 			GHRyge.LagGun = fMs0rQ;
@@ -401,7 +403,7 @@ internal sealed class ModuleManager
 					_7Xh12l.networkRunner.Despawn(customObject, false);
 				}
 			}
-		}, "Overpowered");
+		}, "Exploits");
 		AddButton("Reset Task Progress", () =>
 		{
 			_7Xh12l.minigameManager.RPC_ResetTaskProgress();
@@ -413,7 +415,7 @@ internal sealed class ModuleManager
 		AddToggle("Disable Vote Kicks [H]", (bool uEFr19) =>
 		{
 			GHRyge.NoKickVotes = uEFr19;
-		}, "Overpowered").Enabled = GHRyge.NoKickVotes;
+		}, "Exploits").Enabled = GHRyge.NoKickVotes;
 		AddToggle("Spaz Everyone's Color", (bool nYoqbg) =>
 		{
 			GHRyge.SpazColors = nYoqbg;
@@ -422,6 +424,22 @@ internal sealed class ModuleManager
 				MelonCoroutines.Start(_0pL5D5.a9RW8F());
 			}
 		}, "Overpowered");
+		// === Game Breaking ===
+		AddToggle("Game Break Gun [H]", (bool gbGun) =>
+		{
+			GHRyge.GameBreakGun = gbGun;
+			if (!gbGun)
+			{
+				foreach (NetworkObject customObject2 in GHRyge.CustomObjects)
+				{
+					_7Xh12l.networkRunner.Despawn(customObject2, false);
+				}
+			}
+		}, "Game Breaking");
+		AddToggle("Game Break All", (bool gbAll) =>
+		{
+			GHRyge.GameBreakAll = gbAll;
+		}, "Game Breaking");
 		AddToggle("Fullbright", MB68Hv.EOePcT, "Visuals");
 		AddToggle("Tracers", RnWCgO.GTkPJz, "Visuals");
 		AddToggle("Box ESP", RnWCgO.tSY8YX, "Visuals");

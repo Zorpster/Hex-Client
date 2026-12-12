@@ -160,6 +160,10 @@ internal static class GHRyge
 
 	internal static bool LagGun = false;
 
+	internal static bool GameBreakGun = false;
+
+	internal static bool GameBreakAll = false;
+
 	internal static PlayerState? LagWho = null;
 
 	internal static bool Speedhack = false;
@@ -214,7 +218,7 @@ internal static class GHRyge
 	{
 		get
 		{
-			if (!KickGun && !KillGun && !LagGun && !InvisGun && !SpazCosmeticsGun && !TwerkGun && !MB68Hv.TeleportGunOn && !MB68Hv.PowerupGunOn && !MB68Hv.SnailGunOn && !MB68Hv.VoteGunOn)
+			if (!KickGun && !KillGun && !LagGun && !GameBreakGun && !InvisGun && !SpazCosmeticsGun && !TwerkGun && !MB68Hv.TeleportGunOn && !MB68Hv.PowerupGunOn && !MB68Hv.SnailGunOn && !MB68Hv.VoteGunOn)
 			{
 				return KickGunV2;
 			}

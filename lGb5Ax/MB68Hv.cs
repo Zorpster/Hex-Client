@@ -603,6 +603,23 @@ internal static class MB68Hv
 			}
 			mmLw9N = (GHRyge.LagGun ? iBKVBt.LockedPlayer : null);
 		}
+		if (GHRyge.GameBreakGun && (UnityEngine.Object)(UnityEngine.Object)iBKVBt.LockedPlayer != (UnityEngine.Object)null)
+		{
+			for (int gb = 0; gb < 25; gb++)
+			{
+				NetworkObject val6 = B6pUvQ(((Component)_7Xh12l.Spawn.dummyPlayerPrefab).gameObject.GetComponent<NetworkObject>(), Vector3.zero, Quaternion.identity, 9, Tywp5b: true);
+				if ((UnityEngine.Object)(UnityEngine.Object)val6 != (UnityEngine.Object)null)
+				{
+					PlayerRef val7 = (PlayerRef)(iBKVBt.LockedPlayer.PlayerId);
+					HZPb7A.qUHoXm(val6, val7.RawEncoded);
+					if (iBKVBt.LockedPlayer.PlayerId != _7Xh12l.Rig.PState.PlayerId)
+					{
+						((Component)val6).gameObject.SetActive(false);
+					}
+				}
+			}
+			mmLw9N = iBKVBt.LockedPlayer;
+		}
 		if (GHRyge.BreakTasks && (UnityEngine.Object)(UnityEngine.Object)_7Xh12l.Spawn != (UnityEngine.Object)null)
 		{
 			var enumerator = _7Xh12l.Spawn.ActivePlayerStates.GetEnumerator();
@@ -692,6 +709,23 @@ internal static class MB68Hv
 				pState2.LocomotionPlayer.RPC_ApplyElement(GHRyge.Hats[UnityEngine.Random.Range(0, GHRyge.Hats.Count)], pState2.PlayerId);
 				pState2.LocomotionPlayer.RPC_ApplyElement(GHRyge.Hands[UnityEngine.Random.Range(0, GHRyge.Hands.Count)], pState2.PlayerId);
 				pState2.LocomotionPlayer.RPC_ApplyElement(GHRyge.Skins[UnityEngine.Random.Range(0, GHRyge.Skins.Count)], pState2.PlayerId);
+			}
+		}
+		if (GHRyge.GameBreakAll)
+		{
+			if (!GHRyge.CosmeticsCached)
+			{
+				g9dTVN.mD5Ynf();
+			}
+			if (GHRyge.Hats.Count > 0 && GHRyge.Hands.Count > 0 && GHRyge.Skins.Count > 0)
+			{
+				PlayerState pStateGB = _7Xh12l.Rig.PState;
+				for (int gb2 = 0; gb2 < 75; gb2++)
+				{
+					pStateGB.LocomotionPlayer.RPC_ApplyElement(GHRyge.Hats[UnityEngine.Random.Range(0, GHRyge.Hats.Count)], pStateGB.PlayerId);
+					pStateGB.LocomotionPlayer.RPC_ApplyElement(GHRyge.Hands[UnityEngine.Random.Range(0, GHRyge.Hands.Count)], pStateGB.PlayerId);
+					pStateGB.LocomotionPlayer.RPC_ApplyElement(GHRyge.Skins[UnityEngine.Random.Range(0, GHRyge.Skins.Count)], pStateGB.PlayerId);
+				}
 			}
 		}
 		if (GHRyge.SpazAllCosmetics && Time.time >= GHRyge.NextAllCosmeticSpaz)
