@@ -3172,7 +3172,7 @@ internal sealed class MainGUI
 		//IL_0210: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0330: Unknown result type (might be due to invalid IL or missing references)
 		DrawSurface(new Rect(0f, 0f, 176f, windowRect.height), sidebarTexture);
-		GUI.DrawTexture(new Rect(30f, 2f, 116f, 52f), mountainLogoTexture, ScaleMode.ScaleToFit);
+		GUI.DrawTexture(new Rect(22f, 0f, 132f, 56f), mountainLogoTexture, ScaleMode.ScaleToFit);
 		bool isVip = ModuleManager.IsVip;
 
 		// Bottom pinned: Settings at very bottom, then FPS, then Enabled/Favorites
