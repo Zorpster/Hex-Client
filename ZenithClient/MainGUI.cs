@@ -175,6 +175,7 @@ internal sealed class MainGUI
 	private Vector2 playerControlScroll = Vector2.zero;
 
 	private Vector2 settingsScroll = Vector2.zero;
+	private Vector2 sidebarScroll = Vector2.zero;
 
 	private ModuleInfo? settingsTarget;
 	private ModuleInfo? selfColorModule;
@@ -3124,8 +3125,30 @@ internal sealed class MainGUI
 		DrawAccentTexture(new Rect(8f, 5f, 38f, 38f), mountainLogoTexture);
 		titleStyle.fontSize = 28;
 		GUI.Label(new Rect(50f, 5f, 134f, 38f), "HeX", titleStyle);
-		float num = 70f;
 		bool isVip = ModuleManager.IsVip;
+		float bottomHeight = 130f;
+		MFPdfD? classicCheck = ClassicLayout;
+		if (classicCheck != null && classicCheck.Fps) bottomHeight += 20f;
+		float scrollTop = 70f;
+		float scrollBottom = windowRect.height - bottomHeight;
+		float scrollAreaH = scrollBottom - scrollTop;
+
+		float contentH = 0f;
+		if (isVip && pages.ContainsKey("VIP")) contentH += 36f;
+		foreach (string key in pages.Keys)
+		{
+			if (key != "Settings" && key != "Enabled" && key != "Favorites" && key != "VIP" && (key != "Admin" || _2neYFX.Enabled))
+				contentH += 36f;
+		}
+		if (!isVip && pages.ContainsKey("VIP")) contentH += 40f;
+
+		bool needsScroll = contentH > scrollAreaH;
+		if (needsScroll)
+		{
+			sidebarScroll = GUI.BeginScrollView(new Rect(0f, scrollTop, 176f, scrollAreaH), sidebarScroll, new Rect(0f, 0f, 160f, contentH), false, false, GUIStyle.none, GUIStyle.none);
+		}
+
+		float num = needsScroll ? 0f : scrollTop;
 		if (isVip && pages.ContainsKey("VIP"))
 		{
 			num = DrawNavItem("VIP", num);
@@ -3153,17 +3176,24 @@ internal sealed class MainGUI
 		{
 			CurrentPage = "Client";
 		}
+
+		if (needsScroll)
+		{
+			GUI.EndScrollView();
+		}
+
+		float bottomY = scrollBottom + 4f;
 		Color color = GUI.color;
 		GUI.color = new Color(1f, 1f, 1f, 0.08f * color.a);
-		GUI.DrawTexture(new Rect(18f, num + 4f, 140f, 1f), (Texture)(UnityEngine.Object)Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(18f, bottomY, 140f, 1f), (Texture)(UnityEngine.Object)Texture2D.whiteTexture);
 		GUI.color = color;
-		num += 14f;
+		bottomY += 10f;
 		string[] array = new string[2] { "Enabled", "Favorites" };
 		foreach (string text in array)
 		{
 			if (pages.ContainsKey(text))
 			{
-				num = DrawNavItem(text, num);
+				bottomY = DrawNavItem(text, bottomY);
 			}
 		}
 		MFPdfD? classicLayout = ClassicLayout;
