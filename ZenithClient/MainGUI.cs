@@ -3136,7 +3136,7 @@ internal sealed class MainGUI
 		int bottomCount = 0;
 		if (pages.ContainsKey("Enabled")) bottomCount++;
 		if (pages.ContainsKey("Favorites")) bottomCount++;
-		float separatorY = aboveSettings - bottomCount * 32f - 10f;
+		float separatorY = aboveSettings - bottomCount * 36f - 18f;
 
 		float scrollTop = 60f;
 		float scrollAreaH = Mathf.Max(36f, separatorY - scrollTop);
@@ -3197,7 +3197,7 @@ internal sealed class MainGUI
 		GUI.color = color;
 
 		// Enabled + Favorites pinned
-		float bottomY = separatorY + 8f;
+		float bottomY = separatorY + 14f;
 		string[] array = new string[2] { "Enabled", "Favorites" };
 		foreach (string text in array)
 		{
