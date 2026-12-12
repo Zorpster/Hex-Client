@@ -551,6 +551,33 @@ internal sealed class MainGUI
 		}
 	}
 
+	private void DownloadLogoAsync()
+	{
+		System.Threading.Tasks.Task.Run(() =>
+		{
+			try
+			{
+				using var http = new System.Net.Http.HttpClient();
+				http.DefaultRequestHeaders.UserAgent.ParseAdd("HexClient");
+				byte[] data = http.GetByteArrayAsync("https://github.com/Zorpster/Hex-Client/releases/latest/download/hex-icon.png").Result;
+				MelonLoader.MelonCoroutines.Start(LoadLogoBytes(data));
+			}
+			catch { }
+		});
+	}
+
+	private System.Collections.IEnumerator LoadLogoBytes(byte[] data)
+	{
+		Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+		tex.hideFlags = (HideFlags)61;
+		tex.filterMode = FilterMode.Bilinear;
+		if (ImageConversion.LoadImage(tex, data))
+		{
+			mountainLogoTexture = tex;
+		}
+		yield break;
+	}
+
 	private static Texture2D CreateHoneycombTexture(int w, int h)
 	{
 		Texture2D tex = new Texture2D(w, h, (TextureFormat)4, false);
@@ -5055,6 +5082,7 @@ internal sealed class MainGUI
 		toggleOffTexture = CreateRoundedTexture(64, 32, 9f, Color.white);
 		switchThumbTexture = CreateRoundedTexture(16, 16, 8f, Color.white);
 		mountainLogoTexture = Logo;
+		DownloadLogoAsync();
 		logoGlowTexture = CreateGlowTexture(32, Color.white, 0.5f);
 		gearIconTexture = CreateGearTexture(24, Color.white);
 		sliderTrackTexture = CreateRoundedTexture(64, 16, 3f, Color.white);
