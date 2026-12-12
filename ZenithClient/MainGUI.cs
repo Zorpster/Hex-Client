@@ -551,6 +551,8 @@ internal sealed class MainGUI
 		}
 	}
 
+	private byte[] pendingLogoBytes;
+
 	private void DownloadLogoAsync()
 	{
 		System.Threading.Tasks.Task.Run(() =>
@@ -559,23 +561,28 @@ internal sealed class MainGUI
 			{
 				using var http = new System.Net.Http.HttpClient();
 				http.DefaultRequestHeaders.UserAgent.ParseAdd("HexClient");
-				byte[] data = http.GetByteArrayAsync("https://github.com/Zorpster/Hex-Client/releases/latest/download/hex-icon.png").Result;
-				MelonLoader.MelonCoroutines.Start(LoadLogoBytes(data));
+				pendingLogoBytes = http.GetByteArrayAsync("https://github.com/Zorpster/Hex-Client/releases/latest/download/hex-icon.png").Result;
 			}
 			catch { }
 		});
 	}
 
-	private System.Collections.IEnumerator LoadLogoBytes(byte[] data)
+	private void ApplyPendingLogo()
 	{
-		Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-		tex.hideFlags = (HideFlags)61;
-		tex.filterMode = FilterMode.Bilinear;
-		if (ImageConversion.LoadImage(tex, data))
+		if (pendingLogoBytes == null) return;
+		byte[] data = pendingLogoBytes;
+		pendingLogoBytes = null;
+		try
 		{
-			mountainLogoTexture = tex;
+			Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+			tex.hideFlags = (HideFlags)61;
+			tex.filterMode = FilterMode.Bilinear;
+			if (ImageConversion.LoadImage(tex, data))
+			{
+				mountainLogoTexture = tex;
+			}
 		}
-		yield break;
+		catch { }
 	}
 
 	private static Texture2D CreateHoneycombTexture(int w, int h)
@@ -2937,6 +2944,7 @@ internal sealed class MainGUI
 		//IL_0217: Unknown result type (might be due to invalid IL or missing references)
 		//IL_021d: Unknown result type (might be due to invalid IL or missing references)
 		//IL_04b4: Unknown result type (might be due to invalid IL or missing references)
+		ApplyPendingLogo();
 		editingText = false;
 		if (DrawIntro())
 		{
