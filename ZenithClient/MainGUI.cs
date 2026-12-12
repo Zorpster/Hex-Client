@@ -2671,7 +2671,7 @@ internal sealed class MainGUI
 						new Color(1f, 0.2f, 0.2f), new Color(1f, 0.6f, 0.2f), new Color(1f, 1f, 0.2f),
 						new Color(0.2f, 1f, 0.2f), new Color(0f, 1f, 1f), new Color(0.3f, 0.9f, 0.9f),
 						new Color(0.2f, 0.4f, 1f), new Color(0.5f, 0.8f, 1f), new Color(0.1f, 0.1f, 0.1f),
-						new Color(0.6f, 0.3f, 0.1f), new Color(0.5f, 0.5f, 0.5f)
+						new Color(0.4f, 0.2f, 0.07f), new Color(0.5f, 0.5f, 0.5f)
 					};
 					float pxStart = r.x;
 					for (int i = 0; i < presetNames.Length; i++)
@@ -2686,7 +2686,7 @@ internal sealed class MainGUI
 						GUI.color = presetColors[i];
 						GUI.DrawTexture(presetRect, Texture2D.whiteTexture);
 						GUI.color = Color.white;
-						if (GUI.Button(presetRect, presetNames[i], smallMutedStyle))
+						if (GUI.Button(presetRect, "", GUIStyle.none))
 						{
 							Color.RGBToHSV(presetColors[i], out selfHue, out selfSat, out selfBri);
 							selfWheelActive = true;
