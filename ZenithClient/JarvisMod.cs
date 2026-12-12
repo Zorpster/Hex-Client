@@ -196,7 +196,8 @@ internal static class JarvisMod
 			.Replace("no clip", "noclip").Replace("no clap", "noclip").Replace("no clep", "noclip")
 			.Replace("no click", "noclip").Replace("no clit", "noclip").Replace("no club", "noclip")
 			.Replace("no clay", "noclip").Replace("no klip", "noclip").Replace("no eclipse", "noclip")
-			.Replace("invisible", "invis").Replace("invincible", "invis");
+			.Replace("invisible", "invis").Replace("invincible", "invis")
+			.Replace("oxygen", "activate");
 		bool? forceState = null;
 		if (cleaned.Contains("turn on") || cleaned.Contains("enable") || cleaned.Contains("activate"))
 			forceState = true;
