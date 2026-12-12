@@ -19,13 +19,43 @@ internal static class JarvisMod
 	private static readonly ConcurrentQueue<string> commands = new ConcurrentQueue<string>();
 	private static ModuleManager? moduleManager;
 	private static string logPath = "";
+	private static ModuleInfo? jarvisModule;
 
+	internal static string Prefix { get; private set; } = "Jarvis";
+	internal static string PendingPrefix = "Jarvis";
 	internal static bool Enabled { get; set; }
 
 	internal static void Initialize(ModuleManager mgr)
 	{
 		moduleManager = mgr;
 		logPath = Path.Combine(Application.persistentDataPath, "jarvis_log.txt");
+	}
+
+	internal static void SetModule(ModuleInfo mod) => jarvisModule = mod;
+
+	internal static void ApplyPrefix(MainConfig config)
+	{
+		Prefix = PendingPrefix;
+		if (jarvisModule != null)
+			jarvisModule.Name = Prefix;
+		config.ModuleSettings["Jarvis:Prefix"] = Prefix;
+		config.Save();
+		if (running)
+		{
+			Stop();
+			Start();
+		}
+	}
+
+	internal static void LoadPrefix(MainConfig config)
+	{
+		if (config.ModuleSettings.TryGetValue("Jarvis:Prefix", out string? saved) && !string.IsNullOrEmpty(saved))
+		{
+			Prefix = saved;
+			PendingPrefix = saved;
+			if (jarvisModule != null)
+				jarvisModule.Name = Prefix;
+		}
 	}
 
 	internal static void Start()
@@ -55,7 +85,7 @@ internal static class JarvisMod
 			listenProcess.StartInfo = new ProcessStartInfo
 			{
 				FileName = pythonPath,
-				Arguments = $"-I \"{scriptPath}\" \"{BuildModList()}\"",
+				Arguments = $"-I \"{scriptPath}\" \"{BuildModList()}\" \"{Prefix.ToLowerInvariant()}\"",
 				UseShellExecute = false,
 				RedirectStandardOutput = true,
 				RedirectStandardError = true,
@@ -69,13 +99,13 @@ internal static class JarvisMod
 			errThread = new Thread(ErrLoop) { IsBackground = true };
 			errThread.Start();
 
-			XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] Starting...", eESlwC: true);
+			XhuKLn.cG434o("[<color=#ff4444>" + Prefix.ToUpperInvariant() + "</color>] Starting...", eESlwC: true);
 			MelonLogger.Msg("[Jarvis] Voice recognition process launched");
 		}
 		catch (Exception ex)
 		{
 			MelonLogger.Error("[Jarvis] Failed to start: " + ex.Message);
-			XhuKLn.cG434o("[<color=red>JARVIS</color>] Failed to start: " + ex.Message, eESlwC: true);
+			XhuKLn.cG434o("[<color=red>" + Prefix.ToUpperInvariant() + "</color>] Failed to start: " + ex.Message, eESlwC: true);
 			running = false;
 		}
 	}
@@ -93,7 +123,7 @@ internal static class JarvisMod
 		}
 		catch { }
 		listenProcess = null;
-		XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] Stopped", eESlwC: true);
+		XhuKLn.cG434o("[<color=#ff4444>" + Prefix.ToUpperInvariant() + "</color>] Stopped", eESlwC: true);
 	}
 
 	private static void ReadLoop()
@@ -151,13 +181,13 @@ internal static class JarvisMod
 			if (string.IsNullOrEmpty(cmd)) continue;
 			if (cmd == "__READY__")
 			{
-				XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] Listening on mic!", eESlwC: true);
+				XhuKLn.cG434o("[<color=#ff4444>" + Prefix.ToUpperInvariant() + "</color>] Listening on mic!", eESlwC: true);
 				MelonLogger.Msg("[Jarvis] Ready and listening");
 				continue;
 			}
 			if (cmd == "__DIED__")
 			{
-				XhuKLn.cG434o("[<color=red>JARVIS</color>] Process died!", eESlwC: true);
+				XhuKLn.cG434o("[<color=red>" + Prefix.ToUpperInvariant() + "</color>] Process died!", eESlwC: true);
 				MelonLogger.Error("[Jarvis] Process exited unexpectedly");
 				continue;
 			}
@@ -183,12 +213,15 @@ internal static class JarvisMod
 	{
 		string lower = cmd.ToLowerInvariant().Trim();
 
-		if (!lower.Contains("jarvis") && !lower.Contains("jarvi") && !lower.Contains("jarv"))
+		string prefixLower = Prefix.ToLowerInvariant();
+		string prefixShort = prefixLower.Length >= 3 ? prefixLower.Substring(0, prefixLower.Length - 1) : prefixLower;
+		string prefixShorter = prefixLower.Length >= 4 ? prefixLower.Substring(0, prefixLower.Length - 2) : prefixShort;
+		if (!lower.Contains(prefixLower) && !lower.Contains(prefixShort) && !lower.Contains(prefixShorter))
 			return;
 
 		if (moduleManager == null) return;
 
-		string cleaned = lower.Replace("jarvis", "").Replace("jarvi", "").Replace("jarv", "").Trim();
+		string cleaned = lower.Replace(prefixLower, "").Replace(prefixShort, "").Replace(prefixShorter, "").Trim();
 		cleaned = cleaned
 			.Replace("like", "fly").Replace("lie", "fly").Replace("why", "fly").Replace("high", "fly").Replace("five", "fly")
 			.Replace("one", "on").Replace("won", "on")
@@ -197,7 +230,9 @@ internal static class JarvisMod
 			.Replace("no click", "noclip").Replace("no clit", "noclip").Replace("no club", "noclip")
 			.Replace("no clay", "noclip").Replace("no klip", "noclip").Replace("no eclipse", "noclip")
 			.Replace("invisible", "invis").Replace("invincible", "invis")
-			.Replace("oxygen", "activate");
+			.Replace("oxygen", "activate")
+			.Replace("the activate", "deactivate").Replace("de activate", "deactivate")
+			.Replace("d activate", "deactivate").Replace("reactivate", "deactivate");
 		bool? forceState = null;
 		if (cleaned.Contains("turn on") || cleaned.Contains("enable") || cleaned.Contains("activate"))
 			forceState = true;
@@ -212,7 +247,7 @@ internal static class JarvisMod
 
 		if (cleaned.Length < 2)
 		{
-			XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] Heard: \"" + cmd + "\" (too short)", eESlwC: true);
+			XhuKLn.cG434o("[<color=#ff4444>" + Prefix.ToUpperInvariant() + "</color>] Heard: \"" + cmd + "\" (too short)", eESlwC: true);
 			return;
 		}
 
@@ -220,7 +255,7 @@ internal static class JarvisMod
 		int bestScore = 0;
 		foreach (var mod in moduleManager.Modules)
 		{
-			if (mod.Name == "Jarvis Voice") continue;
+			if (mod == jarvisModule) continue;
 			string modLower = mod.Name.ToLowerInvariant();
 			string[] words = modLower.Split(' ');
 			int score = 0;
@@ -248,7 +283,7 @@ internal static class JarvisMod
 
 		if (found == null || bestScore < 3)
 		{
-			XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] Heard: \"" + cmd + "\" (no match)", eESlwC: true);
+			XhuKLn.cG434o("[<color=#ff4444>" + Prefix.ToUpperInvariant() + "</color>] Heard: \"" + cmd + "\" (no match)", eESlwC: true);
 			return;
 		}
 
@@ -262,12 +297,12 @@ internal static class JarvisMod
 			if (found.Enabled == forceState.Value)
 			{
 				string already = forceState.Value ? "already on" : "already off";
-				XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] " + found.Name + " is " + already, eESlwC: true);
+				XhuKLn.cG434o("[<color=#ff4444>" + Prefix.ToUpperInvariant() + "</color>] " + found.Name + " is " + already, eESlwC: true);
 				return;
 			}
 		}
 
-		XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] \"" + cmd + "\" → " + found.Name, eESlwC: true);
+		XhuKLn.cG434o("[<color=#ff4444>" + Prefix.ToUpperInvariant() + "</color>] \"" + cmd + "\" → " + found.Name, eESlwC: true);
 		moduleManager.Trigger(found);
 	}
 
@@ -277,7 +312,7 @@ internal static class JarvisMod
 		var names = new System.Collections.Generic.List<string>();
 		foreach (var mod in moduleManager.Modules)
 		{
-			if (mod.Name == "Jarvis Voice") continue;
+			if (mod == jarvisModule) continue;
 			names.Add(mod.Name.ToLowerInvariant());
 		}
 		return names.Count > 0 ? string.Join(",", names) : "fly";

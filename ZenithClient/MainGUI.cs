@@ -979,12 +979,33 @@ internal sealed class MainGUI
 			num5 += num6 + 6f;
 		}
 		GUI.EndScrollView();
-		Rect rect5 = new Rect(rect.x + rect.width / 2f - 48f, rect.y + rect.height - 36f, 96f, 26f);
-		if (DrawTextButton(rect5, "Close", cardActiveTexture, cardTitleStyle))
+		bool isJarvis = settingsTarget != null && settingsTarget.Name == JarvisMod.Prefix;
+		if (isJarvis)
 		{
-			settingsTarget = null;
-			CancelKeybind();
-			config.Save();
+			Rect confirmRect = new Rect(rect.x + rect.width / 2f - 106f, rect.y + rect.height - 36f, 96f, 26f);
+			if (DrawTextButton(confirmRect, "Confirm", cardActiveTexture, cardTitleStyle))
+			{
+				JarvisMod.ApplyPrefix(config);
+				settingsTarget = null;
+				CancelKeybind();
+			}
+			Rect closeRect = new Rect(rect.x + rect.width / 2f + 10f, rect.y + rect.height - 36f, 96f, 26f);
+			if (DrawTextButton(closeRect, "Close", cardActiveTexture, cardTitleStyle))
+			{
+				JarvisMod.PendingPrefix = JarvisMod.Prefix;
+				settingsTarget = null;
+				CancelKeybind();
+			}
+		}
+		else
+		{
+			Rect rect5 = new Rect(rect.x + rect.width / 2f - 48f, rect.y + rect.height - 36f, 96f, 26f);
+			if (DrawTextButton(rect5, "Close", cardActiveTexture, cardTitleStyle))
+			{
+				settingsTarget = null;
+				CancelKeybind();
+				config.Save();
+			}
 		}
 	}
 
@@ -2504,6 +2525,23 @@ internal sealed class MainGUI
 			GHRyge.FlyUpKey = RegisterModuleKeybind(moduleInfo9, "up_key", "Up Key", 38);
 			GHRyge.FlyDownKey = RegisterModuleKeybind(moduleInfo9, "down_key", "Down Key", 40);
 			GHRyge.FlySpeed = RegisterModuleSlider(moduleInfo9, "fly_speed", "Fly Speed", 12f, 1f, 50f);
+		}
+		ModuleInfo? jarvisMod = modules.Find((ModuleInfo m) => m.Name == JarvisMod.Prefix || m.Name == "Jarvis");
+		if (jarvisMod != null)
+		{
+			jarvisMod.CustomOptions.Add(new ModuleOption
+			{
+				Label = "Prefix",
+				Height = () => 36f,
+				Draw = (Rect r) =>
+				{
+					float labelW = LabelWidth("Prefix", r.width, 64f, 0.3f);
+					GUI.Label(new Rect(r.x, r.y, labelW, r.height), "Prefix", labelStyle);
+					Rect inputRect = new Rect(r.x + labelW + 6f, r.y, r.width - labelW - 6f, 28f);
+					DrawCardBackground(inputRect, iconBoxTexture, alwaysOn: false);
+					JarvisMod.PendingPrefix = DrawTextInput(inputRect, JarvisMod.PendingPrefix, "Jarvis:Prefix", 20);
+				}
+			});
 		}
 		ModuleInfo moduleInfo10 = modules.Find((ModuleInfo zQFtdr) => zQFtdr.Name == _003CModule_003E.wmwAxPYhuHm("zW\\A\u0018\u007fMV\u0018cpe", 56));
 		if (moduleInfo10 == null)

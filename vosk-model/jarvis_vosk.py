@@ -4,10 +4,13 @@ import pyaudio
 
 signal.signal(signal.SIGINT, lambda *_: sys.exit(0))
 
-# mod names passed as comma-separated arg
+# args: mod_names (comma-separated), prefix (optional, default "jarvis")
 mod_names = []
+prefix = "jarvis"
 if len(sys.argv) > 1:
     mod_names = [m.strip().lower() for m in sys.argv[1].split(",") if m.strip()]
+if len(sys.argv) > 2 and sys.argv[2].strip():
+    prefix = sys.argv[2].strip().lower()
 
 model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vosk-model-en-us-0.22-lgraph")
 if not os.path.exists(model_path):
@@ -19,7 +22,11 @@ if not os.path.exists(model_path):
 model = Model(model_path)
 
 # build grammar with all valid phrases for instant recognition
-prefixes = ["jarvis", "jarvi", "jarv"]
+prefixes = [prefix]
+if len(prefix) >= 4:
+    prefixes.append(prefix[:-1])
+if len(prefix) >= 5:
+    prefixes.append(prefix[:-2])
 actions = ["", "turn on", "turn off", "enable", "disable", "activate", "deactivate", "oxygen"]
 grammar_words = set()
 for p in prefixes:
@@ -61,9 +68,9 @@ while True:
     else:
         partial = json.loads(rec.PartialResult())
         text = partial.get("partial", "").strip()
-        if text and not sent_partial and any(j in text.lower() for j in ("jarv", "jarvi", "jarvis")):
+        if text and not sent_partial and any(j in text.lower() for j in prefixes):
             words = text.lower().split()
-            jarv_idx = next((i for i, w in enumerate(words) if "jarv" in w), -1)
+            jarv_idx = next((i for i, w in enumerate(words) if any(p in w for p in prefixes)), -1)
             after_jarvis = words[jarv_idx+1:] if jarv_idx >= 0 else []
 
             # strip action prefixes to find the mod name part

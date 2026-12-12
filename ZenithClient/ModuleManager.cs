@@ -159,7 +159,7 @@ internal sealed class ModuleManager
 		{
 			GHRyge.AntiCrash = r7TeXy;
 		});
-		AddToggle("Jarvis Voice", (bool jarvis) =>
+		var jarvisMod = AddToggle("Jarvis", (bool jarvis) =>
 		{
 			JarvisMod.Enabled = jarvis;
 			if (jarvis)
@@ -167,6 +167,7 @@ internal sealed class ModuleManager
 			else
 				JarvisMod.Stop();
 		});
+		JarvisMod.SetModule(jarvisMod);
 		AddButton("Start Game [H]", () =>
 		{
 			UILobbyScreenUI? lobbyUI = _7Xh12l.lobbyUI;
@@ -571,6 +572,7 @@ internal sealed class ModuleManager
 		_2neYFX.ulDE2F(this);
 		JarvisMod.Initialize(this);
 		Config.Load();
+		JarvisMod.LoadPrefix(Config);
 	}
 
 	internal void RestoreToggles()
