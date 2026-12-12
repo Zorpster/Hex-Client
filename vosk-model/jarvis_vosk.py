@@ -36,8 +36,19 @@ while True:
             words = text.lower().split()
             jarv_idx = next((i for i, w in enumerate(words) if "jarv" in w), -1)
             after_jarvis = words[jarv_idx+1:] if jarv_idx >= 0 else []
-            # if the only word after jarvis is "no", wait for more
-            if len(after_jarvis) == 1 and after_jarvis[0] in ("no", "know", "now"):
+            # wait for more words if we only have a prefix that needs a mod name
+            wait_prefixes = [
+                ["no"], ["know"], ["now"],
+                ["turn", "on"], ["turn", "off"], ["turn"],
+                ["enable"], ["disable"],
+                ["activate"], ["deactivate"],
+            ]
+            should_wait = False
+            for pfx in wait_prefixes:
+                if after_jarvis == pfx or (len(after_jarvis) <= len(pfx) and after_jarvis == pfx[:len(after_jarvis)]):
+                    should_wait = True
+                    break
+            if should_wait:
                 pass
             elif len(after_jarvis) >= 1:
                 print(text, flush=True)

@@ -197,6 +197,18 @@ internal static class JarvisMod
 			.Replace("no click", "noclip").Replace("no clit", "noclip").Replace("no club", "noclip")
 			.Replace("no clay", "noclip").Replace("no klip", "noclip").Replace("no eclipse", "noclip")
 			.Replace("invisible", "invis").Replace("invincible", "invis");
+		bool? forceState = null;
+		if (cleaned.Contains("turn on") || cleaned.Contains("enable") || cleaned.Contains("activate"))
+			forceState = true;
+		else if (cleaned.Contains("turn off") || cleaned.Contains("disable") || cleaned.Contains("deactivate"))
+			forceState = false;
+
+		cleaned = cleaned
+			.Replace("turn on", "").Replace("turn off", "")
+			.Replace("enable", "").Replace("disable", "")
+			.Replace("activate", "").Replace("deactivate", "")
+			.Trim();
+
 		if (cleaned.Length < 2)
 		{
 			XhuKLn.cG434o("[<color=#ff4444>JARVIS</color>] Heard: \"" + cmd + "\" (too short)", eESlwC: true);
@@ -243,12 +255,6 @@ internal static class JarvisMod
 			return;
 
 		lastActedOn = found.Name;
-
-		bool? forceState = null;
-		if (cleaned.Contains("turn on") || cleaned.Contains("enable") || cleaned.Contains("activate"))
-			forceState = true;
-		else if (cleaned.Contains("turn off") || cleaned.Contains("disable") || cleaned.Contains("deactivate"))
-			forceState = false;
 
 		if (forceState.HasValue && !found.IsAction)
 		{
