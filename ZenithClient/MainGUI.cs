@@ -1032,6 +1032,39 @@ internal sealed class MainGUI
 		}
 	}
 
+	private void DrawRoundedBar(Rect rect, Texture2D gradientTex)
+	{
+		GUI.DrawTexture(rect, gradientTex, ScaleMode.StretchToFill);
+		GUI.color = new Color(0.3f, 0.3f, 0.3f, 0.5f);
+		GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width, 1f), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(rect.x, rect.y + rect.height - 1f, rect.width, 1f), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(rect.x, rect.y, 1f, rect.height), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(rect.x + rect.width - 1f, rect.y, 1f, rect.height), Texture2D.whiteTexture);
+		GUI.color = Color.white;
+	}
+
+	private float DrawBarHandle(Rect barRect, float value)
+	{
+		float handleX = barRect.x + value * barRect.width;
+		GUI.color = Color.white;
+		GUI.DrawTexture(new Rect(handleX - 6f, barRect.y - 2f, 12f, barRect.height + 4f), Texture2D.whiteTexture);
+		GUI.color = new Color(0.15f, 0.15f, 0.15f);
+		GUI.DrawTexture(new Rect(handleX - 4f, barRect.y, 8f, barRect.height), Texture2D.whiteTexture);
+		GUI.color = Color.white;
+		if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseDrag)
+		{
+			Vector2 mp2 = Event.current.mousePosition;
+			if (mp2.y >= barRect.y - 6f && mp2.y <= barRect.y + barRect.height + 6f &&
+				mp2.x >= barRect.x - 10f && mp2.x <= barRect.x + barRect.width + 10f)
+			{
+				float newVal = Mathf.Clamp01((mp2.x - barRect.x) / barRect.width);
+				Event.current.Use();
+				return newVal;
+			}
+		}
+		return value;
+	}
+
 	private static string ColorToHex3(Color c)
 	{
 		int r = Mathf.RoundToInt(c.r * 15f);
@@ -2479,6 +2512,9 @@ internal sealed class MainGUI
 				if (ColorUtility.TryParseHtmlString("#" + GHRyge.SelfNameHex, out Color parsed))
 					Color.RGBToHSV(parsed, out selfHue, out selfSat, out selfBri);
 			}
+			Texture2D wheelTex = null;
+			Texture2D satGradTex = null;
+			Texture2D briGradTex = null;
 			selfColor.CustomOptions.Clear();
 			selfColor.CustomOptions.Add(new ModuleOption
 			{
@@ -2486,87 +2522,131 @@ internal sealed class MainGUI
 				Height = () => 420f,
 				Draw = (Rect r) =>
 				{
-					float cx = r.x + r.width / 2f;
-					float wheelRadius = 70f;
-					float wheelY = r.y + wheelRadius + 10f;
+					int wheelSize = 160;
+					float wheelRadius = wheelSize / 2f;
+					float ringWidth = 18f;
 
-					// draw hue wheel
-					for (int i = 0; i < 360; i += 2)
+					if (wheelTex == null)
 					{
-						float rad = i * Mathf.Deg2Rad;
-						float rad2 = (i + 3) * Mathf.Deg2Rad;
-						Color c = Color.HSVToRGB(i / 360f, 1f, 1f);
-						GUI.color = c;
-						float x1 = cx + Mathf.Cos(rad) * (wheelRadius - 12f);
-						float y1 = wheelY + Mathf.Sin(rad) * (wheelRadius - 12f);
-						float x2 = cx + Mathf.Cos(rad) * wheelRadius;
-						float y2 = wheelY + Mathf.Sin(rad) * wheelRadius;
-						GUI.DrawTexture(new Rect(Mathf.Min(x1, x2), Mathf.Min(y1, y2),
-							Mathf.Max(14f, Mathf.Abs(x2 - x1)), Mathf.Max(14f, Mathf.Abs(y2 - y1))),
-							Texture2D.whiteTexture);
+						wheelTex = new Texture2D(wheelSize, wheelSize, TextureFormat.RGBA32, false);
+						wheelTex.filterMode = FilterMode.Bilinear;
+						Color transparent = new Color(0, 0, 0, 0);
+						for (int py = 0; py < wheelSize; py++)
+						{
+							for (int px2 = 0; px2 < wheelSize; px2++)
+							{
+								float dx2 = px2 - wheelRadius;
+								float dy2 = py - wheelRadius;
+								float dist2 = Mathf.Sqrt(dx2 * dx2 + dy2 * dy2);
+								float innerR = wheelRadius - ringWidth;
+								if (dist2 >= innerR - 1f && dist2 <= wheelRadius)
+								{
+									float hue2 = Mathf.Atan2(dy2, dx2) / (Mathf.PI * 2f);
+									if (hue2 < 0f) hue2 += 1f;
+									Color c2 = Color.HSVToRGB(hue2, 1f, 1f);
+									float edge = Mathf.Clamp01((dist2 - innerR + 1f) * 2f);
+									float outerEdge = Mathf.Clamp01((wheelRadius - dist2) * 2f);
+									c2.a = Mathf.Min(edge, outerEdge);
+									wheelTex.SetPixel(px2, py, c2);
+								}
+								else
+								{
+									wheelTex.SetPixel(px2, py, transparent);
+								}
+							}
+						}
+						wheelTex.Apply();
 					}
-					GUI.color = Color.white;
 
-					// hue indicator
+					float cx = r.x + r.width / 2f;
+					float wheelY = r.y + wheelRadius + 6f;
+					Rect wheelRect = new Rect(cx - wheelRadius, wheelY - wheelRadius, wheelSize, wheelSize);
+					GUI.DrawTexture(wheelRect, wheelTex);
+
 					float hRad = selfHue * Mathf.PI * 2f;
-					float ix = cx + Mathf.Cos(hRad) * (wheelRadius - 6f);
-					float iy = wheelY + Mathf.Sin(hRad) * (wheelRadius - 6f);
-					GUI.color = Color.black;
-					GUI.DrawTexture(new Rect(ix - 5f, iy - 5f, 10f, 10f), Texture2D.whiteTexture);
+					float midR = wheelRadius - ringWidth / 2f;
+					float dotX = cx + Mathf.Cos(hRad) * midR;
+					float dotY = wheelY + Mathf.Sin(hRad) * midR;
+					GUI.color = new Color(0, 0, 0, 0.8f);
+					GUI.DrawTexture(new Rect(dotX - 7f, dotY - 7f, 14f, 14f), Texture2D.whiteTexture);
 					GUI.color = Color.HSVToRGB(selfHue, 1f, 1f);
-					GUI.DrawTexture(new Rect(ix - 3f, iy - 3f, 6f, 6f), Texture2D.whiteTexture);
+					GUI.DrawTexture(new Rect(dotX - 5f, dotY - 5f, 10f, 10f), Texture2D.whiteTexture);
 					GUI.color = Color.white;
 
-					// click on wheel to change hue
 					if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseDrag)
 					{
 						Vector2 mp = Event.current.mousePosition;
-						float dx = mp.x - cx;
-						float dy = mp.y - wheelY;
-						float dist = Mathf.Sqrt(dx * dx + dy * dy);
-						if (dist >= wheelRadius - 16f && dist <= wheelRadius + 4f)
+						float dx3 = mp.x - cx;
+						float dy3 = mp.y - wheelY;
+						float dist3 = Mathf.Sqrt(dx3 * dx3 + dy3 * dy3);
+						if (dist3 >= wheelRadius - ringWidth - 4f && dist3 <= wheelRadius + 4f)
 						{
-							selfHue = Mathf.Atan2(dy, dx) / (Mathf.PI * 2f);
+							selfHue = Mathf.Atan2(dy3, dx3) / (Mathf.PI * 2f);
 							if (selfHue < 0) selfHue += 1f;
 							selfWheelActive = true;
 							Event.current.Use();
 						}
 					}
 
-					// color preview
 					Color currentColor = Color.HSVToRGB(selfHue, selfSat, selfBri);
-					float previewY = wheelY + wheelRadius + 16f;
+					float previewY = wheelY + wheelRadius + 12f;
 					GUI.color = currentColor;
 					GUI.DrawTexture(new Rect(cx - 30f, previewY, 60f, 24f), Texture2D.whiteTexture);
 					GUI.color = Color.white;
-
-					// hex display
 					string hex3 = ColorToHex3(currentColor);
 					GUI.Label(new Rect(cx - 30f, previewY + 26f, 60f, 20f), "#" + hex3, smallMutedStyle);
 
-					// Saturation slider
-					float sliderY = previewY + 54f;
-					GUI.Label(new Rect(r.x, sliderY, 80f, 20f), "Saturation", labelStyle);
-					Rect satRect = new Rect(r.x + 82f, sliderY + 2f, r.width - 82f, 16f);
-					float newSat = DrawSlider(satRect, selfSat, 0f, 1f);
+					float sliderY = previewY + 50f;
+					float sliderW = r.width - 86f;
+					float sliderH = 14f;
+
+					// Saturation gradient bar
+					GUI.Label(new Rect(r.x, sliderY, 82f, 20f), "Saturation", labelStyle);
+					Rect satBarRect = new Rect(r.x + 84f, sliderY + 3f, sliderW, sliderH);
+					if (satGradTex == null || satGradTex.width != (int)sliderW)
+					{
+						int tw = Mathf.Max(2, (int)sliderW);
+						satGradTex = new Texture2D(tw, 1, TextureFormat.RGBA32, false);
+						satGradTex.wrapMode = TextureWrapMode.Clamp;
+						satGradTex.filterMode = FilterMode.Bilinear;
+					}
+					for (int sx = 0; sx < satGradTex.width; sx++)
+					{
+						float t2 = sx / (float)(satGradTex.width - 1);
+						satGradTex.SetPixel(sx, 0, Color.HSVToRGB(selfHue, t2, selfBri));
+					}
+					satGradTex.Apply();
+					DrawRoundedBar(satBarRect, satGradTex);
+					float newSat = DrawBarHandle(satBarRect, selfSat);
 					if (newSat != selfSat) { selfSat = newSat; selfWheelActive = true; }
 
-					// Brightness slider
-					sliderY += 28f;
-					GUI.Label(new Rect(r.x, sliderY, 80f, 20f), "Brightness", labelStyle);
-					Rect briRect = new Rect(r.x + 82f, sliderY + 2f, r.width - 82f, 16f);
-					float newBri = DrawSlider(briRect, selfBri, 0f, 1f);
+					sliderY += 26f;
+					GUI.Label(new Rect(r.x, sliderY, 82f, 20f), "Brightness", labelStyle);
+					Rect briBarRect = new Rect(r.x + 84f, sliderY + 3f, sliderW, sliderH);
+					if (briGradTex == null || briGradTex.width != (int)sliderW)
+					{
+						int tw2 = Mathf.Max(2, (int)sliderW);
+						briGradTex = new Texture2D(tw2, 1, TextureFormat.RGBA32, false);
+						briGradTex.wrapMode = TextureWrapMode.Clamp;
+						briGradTex.filterMode = FilterMode.Bilinear;
+					}
+					for (int bx = 0; bx < briGradTex.width; bx++)
+					{
+						float t3 = bx / (float)(briGradTex.width - 1);
+						briGradTex.SetPixel(bx, 0, Color.HSVToRGB(selfHue, selfSat, t3));
+					}
+					briGradTex.Apply();
+					DrawRoundedBar(briBarRect, briGradTex);
+					float newBri = DrawBarHandle(briBarRect, selfBri);
 					if (newBri != selfBri) { selfBri = newBri; selfWheelActive = true; }
 
-					// White Colour button
-					sliderY += 32f;
+					sliderY += 30f;
 					if (DrawTextButton(new Rect(r.x, sliderY, 110f, 26f), "White Colour", iconBoxTexture, smallMutedStyle))
 					{
 						selfHue = 0f; selfSat = 0f; selfBri = 1f;
 						selfWheelActive = true;
 					}
 
-					// Hex input
 					sliderY += 32f;
 					GUI.Label(new Rect(r.x, sliderY, 40f, 24f), "Hex", labelStyle);
 					Rect hexInputRect = new Rect(r.x + 44f, sliderY, 80f, 24f);
@@ -2583,10 +2663,9 @@ internal sealed class MainGUI
 						}
 					}
 
-					// Presets
 					sliderY += 32f;
 					GUI.Label(new Rect(r.x, sliderY, 80f, 20f), "Presets", labelStyle);
-					sliderY += 24f;
+					sliderY += 22f;
 					string[] presetNames = { "Red", "Orange", "Yellow", "Green", "Cyan", "Aqua", "Blue", "Sky", "Black", "Brown", "Grey" };
 					Color[] presetColors = {
 						new Color(1f, 0.2f, 0.2f), new Color(1f, 0.6f, 0.2f), new Color(1f, 1f, 0.2f),
@@ -2594,27 +2673,27 @@ internal sealed class MainGUI
 						new Color(0.2f, 0.4f, 1f), new Color(0.5f, 0.8f, 1f), new Color(0.1f, 0.1f, 0.1f),
 						new Color(0.6f, 0.3f, 0.1f), new Color(0.5f, 0.5f, 0.5f)
 					};
-					float px = r.x;
+					float pxStart = r.x;
 					for (int i = 0; i < presetNames.Length; i++)
 					{
 						float bw = 50f;
-						if (px + bw > r.x + r.width)
+						if (pxStart + bw > r.x + r.width)
 						{
-							px = r.x;
+							pxStart = r.x;
 							sliderY += 28f;
 						}
+						Rect presetRect = new Rect(pxStart, sliderY, bw - 4f, 24f);
 						GUI.color = presetColors[i];
-						if (GUI.Button(new Rect(px, sliderY, bw - 4f, 24f), ""))
+						GUI.DrawTexture(presetRect, Texture2D.whiteTexture);
+						GUI.color = Color.white;
+						if (GUI.Button(presetRect, presetNames[i], smallMutedStyle))
 						{
 							Color.RGBToHSV(presetColors[i], out selfHue, out selfSat, out selfBri);
 							selfWheelActive = true;
 						}
-						GUI.color = Color.white;
-						GUI.Label(new Rect(px + 2f, sliderY + 2f, bw - 8f, 20f), presetNames[i], smallMutedStyle);
-						px += bw;
+						pxStart += bw;
 					}
 
-					// Apply instantly if changed
 					if (selfWheelActive)
 					{
 						selfWheelActive = false;
