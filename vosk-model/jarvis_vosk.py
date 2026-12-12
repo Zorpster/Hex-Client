@@ -20,7 +20,7 @@ model = Model(model_path)
 
 # build grammar with all valid phrases for instant recognition
 prefixes = ["jarvis", "jarvi", "jarv"]
-actions = ["", "turn on", "turn off", "enable", "disable"]
+actions = ["", "turn on", "turn off", "enable", "disable", "activate", "deactivate", "oxygen"]
 grammar_words = set()
 for p in prefixes:
     grammar_words.add(p)
@@ -72,7 +72,7 @@ while True:
                 stripped.pop(0)
             if stripped and stripped[0] in ("on", "off"):
                 stripped.pop(0)
-            if stripped and stripped[0] in ("enable", "disable", "activate", "deactivate"):
+            if stripped and stripped[0] in ("enable", "disable", "activate", "deactivate", "oxygen"):
                 stripped.pop(0)
 
             # fire instantly if any word matches a mod name word
